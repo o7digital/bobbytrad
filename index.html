@@ -27,6 +27,8 @@
     .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
     .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent-soft)}
     .menu{display:flex;gap:22px;align-items:center}
+    .menu-toggle{display:none;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 10px;font-size:18px;line-height:1;cursor:pointer}
+    .mobile-backdrop{display:none}
     .btn{display:inline-block;background:var(--accent);color:#111;padding:10px 16px;border-radius:10px;font-weight:700}
     .btn:focus,.btn:hover{filter:brightness(1.05)}
     .ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
@@ -86,11 +88,41 @@
 
     /* Responsive */
     @media (max-width: 980px){
+      .container{padding:0 16px}
+      h1{font-size:34px}
+      .lead{font-size:16px}
       .hero-grid{grid-template-columns:1fr}
       .features{grid-template-columns:1fr 1fr}
       .pricing{grid-template-columns:1fr}
       .timeline{grid-template-columns:1fr}
       .contact-grid{grid-template-columns:1fr}
+      .menu-toggle{display:inline-block}
+      .menu{
+        position:fixed;
+        top:0;
+        left:0;
+        bottom:0;
+        width:78%;
+        max-width:320px;
+        background:#0f141b;
+        border-right:1px solid var(--line);
+        display:flex;
+        flex-direction:column;
+        align-items:flex-start;
+        gap:14px;
+        padding:84px 20px 20px;
+        transform:translateX(-105%);
+        transition:transform .28s ease;
+        z-index:60;
+      }
+      .menu.open{transform:translateX(0)}
+      .mobile-backdrop{
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.45);
+        z-index:55;
+      }
+      .mobile-backdrop.show{display:block}
     }
     @media (min-width: 981px){
       .sticky-cta{left:auto;right:24px;width:380px}
@@ -101,6 +133,7 @@
   <header>
     <div class="container nav">
       <div class="brand"><span class="dot"></span> Bobby Trad Academy</div>
+      <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
       <nav class="menu">
         <a href="#features">Programme</a>
         <a href="#pricing">Parcours</a>
@@ -109,6 +142,7 @@
       </nav>
     </div>
   </header>
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
 
   <main>
     <!-- HERO -->
@@ -310,6 +344,20 @@
 
   <script>
     document.getElementById('y').textContent = new Date().getFullYear();
+    const menu = document.querySelector('.menu');
+    const toggle = document.getElementById('menuToggle');
+    const backdrop = document.getElementById('mobileBackdrop');
+    const links = menu.querySelectorAll('a');
+    const closeMenu = () => {
+      menu.classList.remove('open');
+      backdrop.classList.remove('show');
+    };
+    toggle.addEventListener('click', () => {
+      menu.classList.toggle('open');
+      backdrop.classList.toggle('show');
+    });
+    backdrop.addEventListener('click', closeMenu);
+    links.forEach((link) => link.addEventListener('click', closeMenu));
   </script>
 </body>
 </html>
